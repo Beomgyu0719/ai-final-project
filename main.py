@@ -1,8 +1,8 @@
-
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """기록 CSV를 읽어 분류별로 묶어 보는 프로그램."""
 
 import csv
+import os
 import config
 
 
@@ -24,7 +24,6 @@ def 정제(행들, 설정):
         분류 = 행[설정["분류열"]]
         원값 = 행[설정["수치열"]]
 
-        # 분류가 비어 있는 주문은 제외한다.
         if 분류 is None or 분류.strip() == "":
             continue
 
@@ -98,6 +97,21 @@ def 분석하고_출력하기(남김, 설정):
         print("전체 평균: 분석할 행이 없습니다")
 
 
+def CSV로_저장하기(통계):
+    """분류별 분석 결과를 CSV 파일로 저장한다."""
+    os.makedirs("results", exist_ok=True)
+
+    with open("results/category_summary.csv", "w",
+              encoding="utf-8-sig", newline="") as 파일:
+        writer = csv.writer(파일)
+        writer.writerow(["음식 종류", "합계", "건수", "최댓값"])
+
+        for 분류, 값 in sorted(통계.items()):
+            writer.writerow([분류, 값[0], 값[1], 값[2]])
+
+    print("\n분석 결과를 results/category_summary.csv에 저장했습니다.")
+
+
 def main():
     설정 = config.설정()
     print("=== %s 분석 ===" % 설정["이름"])
@@ -113,6 +127,8 @@ def main():
     ))
 
     분석하고_출력하기(남김, 설정)
+    통계, 전체합 = 묶기(남김)
+    CSV로_저장하기(통계)
 
 
 if __name__ == "__main__":

@@ -52,3 +52,22 @@ def test_음식종류가_비어_있으면_제외된다():
     )
 
     assert 남김 == []
+def test_분류별_분석결과를_CSV로_저장한다(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+
+    통계 = {
+        "치킨": [30000, 2, 20000],
+        "중식": [50000, 3, 30000]
+    }
+
+    main.CSV로_저장하기(통계)
+
+    파일경로 = tmp_path / "results" / "category_summary.csv"
+
+    with open(파일경로, encoding="utf-8-sig", newline="") as 파일:
+        import csv
+        결과 = list(csv.reader(파일))
+
+    assert 결과[0] == ["음식 종류", "합계", "건수", "최댓값"]
+    assert ["중식", "50000", "3", "30000"] in 결과
+    assert ["치킨", "30000", "2", "20000"] in 결과
